@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e7">
+  <title>电影之夜 · 聊天计划</title>
+  <style>__GAME_STYLES__</style>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-ticket" viewBox="0 0 36 24"><path d="M2 3h32v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><path d="M24 4v2m0 3v2m0 3v2m0 3v1"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-contract" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-wall" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx=".8"/><rect x="14" y="3" width="7" height="8" rx=".8"/><rect x="3" y="14" width="7" height="7" rx=".8"/><rect x="14" y="14" width="7" height="7" rx=".8"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <div class="shell">
+    <header class="masthead">
+      <div class="wordmark"><svg class="ticket" aria-hidden="true"><use href="#i-ticket"/></svg><span>聊天计划</span></div>
+      <nav aria-label="游戏工具">
+        <button type="button" class="tool" id="end-game" hidden>结束本局</button>
+        <button type="button" class="tool" id="show-rules" aria-haspopup="dialog">玩法</button>
+        <button type="button" class="icon-button" id="full-screen" aria-label="进入全屏" title="进入全屏" hidden><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+      </nav>
+    </header>
+    <main>
+      <section id="home" class="screen cover" aria-labelledby="home-title">
+        <div class="cover-copy">
+          <h1 id="home-title">电影之夜</h1>
+          <div class="english-title" lang="en">Movie Night</div>
+          <p class="invitation">选一张电影海报，翻开一个问题，<br class="cover-break">聊聊彼此。</p>
+          <div class="cover-actions">
+            <button type="button" id="start-game" class="primary">开始游戏<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button type="button" id="start-wall" class="wall-link"><svg aria-hidden="true"><use href="#i-wall"/></svg>海报墙</button>
+          </div>
+        </div>
+        <div class="poster-fan" id="cover-art" aria-hidden="true"></div>
+      </section>
+      <section id="selection" class="screen selection" aria-labelledby="selection-title" hidden>
+        <div class="selection-head">
+          <h2 id="selection-title" tabindex="-1">选一张电影海报</h2>
+          <div class="selection-tools">
+            <p id="turn-label" class="turn-label"></p>
+            <button type="button" id="open-wall" class="wall-link"><svg aria-hidden="true"><use href="#i-wall"/></svg>海报墙</button>
+          </div>
+        </div>
+        <div id="table" class="table" aria-label="桌上的海报"></div>
+      </section>
+      <section id="poster-wall" class="screen wall" aria-labelledby="wall-title" hidden>
+        <div class="wall-head">
+          <div>
+            <h2 id="wall-title" tabindex="-1">电影海报墙</h2>
+            <p id="wall-remaining" class="turn-label"></p>
+          </div>
+          <div class="wall-tools">
+            <button type="button" id="wall-motion" class="motion-toggle" aria-pressed="true" aria-controls="wall-scroll">暂停滚动</button>
+            <button type="button" id="wall-to-table" class="wall-link">三选一<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+        <div id="wall-scroll" class="wall-scroll" role="region" aria-label="滚动浏览全部电影海报" tabindex="0">
+          <div id="wall-grid" class="wall-grid"></div>
+        </div>
+      </section>
+      <section id="reveal" class="screen reveal" aria-labelledby="question-text" hidden>
+        <div class="flip-scene" aria-hidden="true">
+          <div class="flip-card" id="flip-card">
+            <div class="card-side poster-side"><img id="chosen-poster" alt=""></div>
+            <div class="card-side question-side">
+              <div class="printed-face">
+                <img id="question-image" alt="">
+                <div class="printed-question" id="card-question"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="reading">
+          <h2 id="question-text" tabindex="-1"></h2>
+          <div class="reading-actions">
+            <button type="button" id="next-player" class="primary">下一位<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button type="button" id="skip-card" class="underlined">换一题</button>
+          </div>
+        </div>
+      </section>
+      <section id="finished" class="screen finished" aria-labelledby="finished-title" hidden>
+        <div>
+          <h2 id="finished-title" tabindex="-1">散场了</h2>
+          <div class="english-title" lang="en">The End</div>
+          <p id="summary" class="invitation"></p>
+          <button type="button" id="restart-game" class="primary">再玩一局<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+    </main>
+    <footer><span id="game-status">54 张双面卡</span>__SUPPORT_LINK__<span class="filmstrip" aria-hidden="true"></span></footer>
+  </div>
+  <dialog id="rules-dialog" aria-labelledby="rules-title">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="rules-title">玩法</h2><button type="button" id="close-rules" class="icon-button" aria-label="关闭玩法" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <ol class="instructions">
+        <li><strong>挑一张</strong><p>从桌上的三张海报里挑一张，或打开“海报墙”，滚动浏览全部 54 张。点喜欢的海报，就能翻开问题。</p></li>
+        <li><strong>聊一聊</strong><p>你可以先答，再邀请朋友接话。遇到“左边”“右边”或“X”，可以指定在场的一位朋友。不想聊就点“换一题”，继续由你选。</p></li>
+        <li><strong>换下一位</strong><p>聊完点“下一位”，按座位顺序轮流选牌。三选一牌桌只补空位。海报墙会标记已翻开的牌，每张牌本局只能选一次。</p></li>
+      </ol>
+    </div>
+  </dialog>
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <div class="dialog-inner">
+      <h2 id="end-title">结束本局？</h2>
+      <p>本局牌桌将收起。再玩时会重新洗牌。</p>
+      <div class="dialog-actions"><button type="button" id="keep-playing" class="underlined" autofocus>继续玩</button><button type="button" id="confirm-end" class="primary">结束本局</button></div>
+    </div>
+  </dialog>
+  <script type="application/json" id="deck-data">__CARD_DATA__</script>
+  <script>__GAME_SCRIPT__</script>
+</body>
+</html>

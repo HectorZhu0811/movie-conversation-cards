@@ -1,0 +1,4 @@
+.DS_Store
+__pycache__/
+open-here/movie-conversation-cards.html
+src/game.html
