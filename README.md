@@ -2,7 +2,7 @@
 
 一款线下面对面玩的电影话题卡游戏。朋友们共用一块屏幕，选一张封面，翻开一个问题。例如，选中《爱乐之城》，就能聊聊「爱情之美在于瞬间还是永恒？」
 
-**[下载离线游戏](https://github.com/HectorZhu0811/movie-conversation-cards/releases/latest/download/movie-conversation-cards-public.html)**，用浏览器打开下载的 HTML 文件即可开始。54 张卡、封面和游戏逻辑都在这个文件里，也可以直接拷给朋友。
+**[下载离线游戏](https://github.com/HectorZhu0811/movie-conversation-cards/releases/latest/download/movie-conversation-cards-public.html)**，用浏览器打开下载的 HTML 文件即可开始。52 张卡、封面和游戏逻辑都在这个文件里，也可以直接拷给朋友。
 
 ![黑底聚光的海报墙，上面排列着可供选择的原创电影主题封面](docs/public-poster-wall.png)
 

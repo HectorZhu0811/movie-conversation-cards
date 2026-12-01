@@ -397,7 +397,7 @@ function setupFullscreen() {
 }
 
 // Fan out three covers in back-to-front print order.
-byId("cover-art").replaceChildren(...[33, 51, 1].map(id => makeImage(cards[id - 1].poster)));
+byId("cover-art").replaceChildren(...["春光乍泄", "罗马假日", "爱乐之城"].map(title => makeImage(cards.find(card => card.label === title).poster)));
 byId("start-game").addEventListener("click", () => startGame("selection"));
 byId("restart-game").addEventListener("click", () => startGame(picker));
 byId("next-player").addEventListener("click", () => resolveCard(false));

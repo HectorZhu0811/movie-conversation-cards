@@ -17,15 +17,18 @@ from urllib.parse import urlsplit
 SOURCE = Path(__file__).resolve().parent
 PROJECT = SOURCE.parent
 ORIGINALS = PROJECT.parent / "问题卡片（奇数为正，偶数为反面）"
-TITLES = (
-    "爱乐之城", "1984", "心灵奇旅", "芭比", "哈利·波特", "请以你的名字呼唤我", "小王子", "了不起的盖茨比", "死亡诗社",
-    "阿拉丁", "彗星来的那一夜", "看不见的客人", "黑洞频率", "五十度灰", "性爱自修室", "星际穿越", "蝴蝶效应", "楚门的世界",
-    "你的名字。", "花束般的恋爱", "教父", "本杰明·巴顿奇事", "纸牌屋", "弥留之国的爱丽丝", "芝加哥", "赛博朋克2077", "老友记",
-    "迷失", "宇宙探索编辑部", "泰坦尼克号", "老爸老妈的浪漫史", "致命女人", "春光乍泄", "小时代", "人工智能", "湮灭",
-    "你好，李焕英", "魔力麦克", "怦然心动", "马戏之王", "小美人鱼", "流浪地球2", "旺达幻视", "一个明星的诞生", "寻梦环游记",
-    "困在时间里的父亲", "时间规划局", "十二猴子", "超感猎杀", "饥饿站台", "罗马假日", "傲慢与偏见", "坠落的审判", "头脑特工队2",
-)
-CARD_COUNT = len(TITLES)
+# Source numbers identify the original poster files and graphic-cover designs.
+TITLES = {
+    1: "爱乐之城", 2: "1984", 3: "心灵奇旅", 4: "芭比", 5: "哈利·波特", 6: "请以你的名字呼唤我",
+    7: "小王子", 8: "了不起的盖茨比", 9: "死亡诗社", 10: "阿拉丁", 11: "彗星来的那一夜", 12: "看不见的客人",
+    13: "黑洞频率", 14: "五十度灰", 15: "性爱自修室", 16: "星际穿越", 17: "蝴蝶效应", 18: "楚门的世界",
+    19: "你的名字。", 20: "花束般的恋爱", 21: "教父", 22: "本杰明·巴顿奇事", 23: "纸牌屋", 24: "弥留之国的爱丽丝",
+    25: "芝加哥", 26: "赛博朋克2077", 27: "老友记", 28: "迷失", 29: "宇宙探索编辑部", 30: "泰坦尼克号",
+    31: "老爸老妈的浪漫史", 33: "春光乍泄", 34: "小时代", 35: "人工智能", 36: "湮灭", 37: "你好，李焕英",
+    39: "怦然心动", 40: "马戏之王", 41: "小美人鱼", 42: "流浪地球2", 43: "旺达幻视", 44: "一个明星的诞生",
+    45: "寻梦环游记", 46: "困在时间里的父亲", 47: "时间规划局", 48: "十二猴子", 49: "超感猎杀", 50: "饥饿站台",
+    51: "罗马假日", 52: "傲慢与偏见", 53: "坠落的审判", 54: "头脑特工队2",
+}
 
 
 def encode_webp(path, *options):
@@ -41,7 +44,7 @@ def encode_thumbnail(path):
     return encode_webp(path, "-resize", "360", "0", "-q", "78", "-sharp_yuv")
 
 
-def graphic_cover(card_id, title):
+def graphic_cover(source_id, number, title):
     """Draw a signed series of abstract cinema prints, independently of film artwork."""
     palettes = (
         ("#172c34", "#fff0ce", "#dc825f"), ("#eddbb9", "#312534", "#b34542"),
@@ -50,7 +53,7 @@ def graphic_cover(card_id, title):
         ("#193d48", "#e2f0db", "#78ada8"), ("#f0d99f", "#392c3b", "#bc6843"),
         ("#8c3336", "#fff0d4", "#f4aa77"),
     )
-    background, ink, accent = palettes[(card_id - 1) % len(palettes)]
+    background, ink, accent = palettes[(source_id - 1) % len(palettes)]
     # Each image occupies the same square printing area. The six motifs draw
     # on light beams, film reels, an iris, film frames, a screen, and a lens.
     motifs = (
@@ -70,13 +73,13 @@ def graphic_cover(card_id, title):
         '<circle cx="211" cy="173" r="48"/></g><circle cx="225" cy="160" r="24"/>',
     )
     # Shift motifs between palette cycles so every cover has a distinct pairing.
-    index = card_id - 1
+    index = source_id - 1
     motif = motifs[(index % len(palettes) + index // len(palettes)) % len(motifs)]
     title_size = min(49, 298 // len(title))
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1051" viewBox="0 0 360 505">
 <rect width="360" height="505" fill="{background}"/>
 <g fill="{ink}" font-family="sans-serif"><text x="26" y="41" font-size="14" letter-spacing="2">聊天计划</text>
-<text x="334" y="41" text-anchor="end" font-size="13">{card_id:02d} / {CARD_COUNT}</text></g>
+<text x="334" y="41" text-anchor="end" font-size="13">{number:02d} / {len(TITLES)}</text></g>
 <path d="M26 56h308 M26 348h308" stroke="{ink}" opacity=".57"/>
 <g fill="{accent}" color="{accent}">{motif}</g>
 <text x="25" y="426" fill="{ink}" font-family="serif" font-size="{title_size}" font-weight="700">{escape(title)}</text>
@@ -87,22 +90,29 @@ def graphic_cover(card_id, title):
 
 def load_deck(public=False):
     questions = json.loads((SOURCE / "questions.json").read_text(encoding="utf-8"))
-    if not isinstance(questions, list) or len(questions) != CARD_COUNT or not all(
+    if not isinstance(questions, list) or len(questions) != len(TITLES) or not all(
         isinstance(question, str) and question.strip() for question in questions
     ):
-        raise SystemExit(f"Expected {CARD_COUNT} question strings in questions.json")
-    cards = [
-        {"id": card_id, "label": title, "text": question}
-        for card_id, (title, question) in enumerate(zip(TITLES, questions), start=1)
-    ]
+        raise SystemExit(f"Expected {len(TITLES)} question strings in questions.json")
+    entries = {source_id: (title, question) for (source_id, title), question in zip(TITLES.items(), questions)}
+    personal = SOURCE / "personal-cards.json"
+    if not public and personal.is_file():
+        for entry in json.loads(personal.read_text(encoding="utf-8")):
+            source_id = entry["source_id"]
+            if source_id in entries:
+                raise SystemExit(f"Duplicate personal poster number {source_id}")
+            entries[source_id] = (entry["label"], entry["text"])
+    source_ids = sorted(entries)
+    cards = [{"id": number, "label": entries[key][0], "text": entries[key][1]}
+             for number, key in enumerate(source_ids, start=1)]
     if public:
-        for card in cards:
-            card["poster"] = graphic_cover(card["id"], card["label"])
+        for key, card in zip(source_ids, cards):
+            card["poster"] = graphic_cover(key, card["id"], card["label"])
         return {"cards": cards}
 
     if not shutil.which("cwebp"):
         raise SystemExit("Install libwebp for the personal edition, or build the graphic edition with --public.")
-    poster_paths = [ORIGINALS / f"{2 * card['id']}.png" for card in cards]
+    poster_paths = [ORIGINALS / f"{2 * key}.png" for key in source_ids]
     missing = [p.name for p in poster_paths if not p.is_file()]
     if missing:
         raise SystemExit(f"Missing original posters in {ORIGINALS}: {', '.join(missing)}. "
@@ -156,7 +166,9 @@ def funding_link(path):
 
 def build(public, output):
     template = SOURCE / "game.html.tmpl"
-    page = template.read_text(encoding="utf-8")
+    deck = load_deck(public)
+    count = len(deck["cards"])
+    page = template.read_text(encoding="utf-8").replace("__CARD_COUNT__", str(count))
     replacements = {
         "__GAME_STYLES__": (SOURCE / "game.css").read_text(encoding="utf-8"),
         "__GAME_SCRIPT__": (SOURCE / "game.js").read_text(encoding="utf-8"),
@@ -166,7 +178,7 @@ def build(public, output):
     for marker in replacements:
         if page.count(marker) != 1:
             raise SystemExit(f"Expected exactly one {marker} in {template.name}")
-    card_data = json.dumps(load_deck(public), separators=(",", ":"), ensure_ascii=False)
+    card_data = json.dumps(deck, separators=(",", ":"), ensure_ascii=False)
     replacements["__CARD_DATA__"] = card_data.replace("<", "\\u003c")
     page = re.sub("|".join(replacements), lambda match: replacements[match[0]], page)
 
@@ -175,7 +187,7 @@ def build(public, output):
         pending = Path(staging) / output.name
         pending.write_text(page, encoding="utf-8")
         pending.replace(output)
-    print(f"{output} ({output.stat().st_size / 1_000_000:.1f} MB, {CARD_COUNT} cards)")
+    print(f"{output} ({output.stat().st_size / 1_000_000:.1f} MB, {count} cards)")
 
 
 if __name__ == "__main__":
